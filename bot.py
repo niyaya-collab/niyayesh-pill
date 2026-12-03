@@ -233,11 +233,18 @@ def dump_data(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+def read_stored_text(path: Path) -> str:
+    raw = path.read_bytes()
+    if raw.startswith(b"\xff\xfe") or raw.startswith(b"\xfe\xff"):
+        return raw.decode("utf-16")
+    return raw.decode("utf-8-sig")
+
+
 def load_data(path: Path) -> dict:
     if not path.exists():
         return blank_data()
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(read_stored_text(path))
     except json.JSONDecodeError:
         print("data.json is not valid JSON", file=sys.stderr)
         sys.exit(1)

@@ -3,10 +3,9 @@ name: Pill reminder
 on:
   workflow_dispatch:
   schedule:
-    # One wake each hour. The shift itself keeps listening for nearly three
-    # hours, so a late schedule does not put the bot to sleep. Nothing here
-    # starts another workflow.
-    - cron: "37 * * * *"
+    # Twice an hour, one workflow only. A new shift takes over the old one.
+    # Nothing here starts another workflow.
+    - cron: "22,52 * * * *"
 
 permissions:
   contents: write
@@ -18,7 +17,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +29,7 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           PYTHONUNBUFFERED: "1"
-          WATCH_SECONDS: "9600"
+          WATCH_SECONDS: "20000"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
